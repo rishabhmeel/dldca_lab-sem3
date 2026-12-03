@@ -18,7 +18,11 @@ Q1. Let us trace one eviction by hand. Here is a 4-way LLC set (not an observer 
         P:1 Q:2 R:0 S:3    (the set after E is inserted, ways 0 to 3)
 
 Answer (a):
+:= C
+   A:2 B:1 E:2 D:2
 
 
 Answer (b):
+:= B
+   A:1 E:2 C:2 D:1
 

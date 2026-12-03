@@ -8,7 +8,7 @@ LDLIBS :=
 
 .phony: all clean
 
-all: bin/sinestro
+all: bin/mylru
 
 clean: 
 	$(RM) inc/champsim_constants.h
@@ -25,14 +25,14 @@ clean:
 	 find prefetcher/no -name \*.d -delete
 	 find prefetcher/no_instr -name \*.o -delete
 	 find prefetcher/no_instr -name \*.d -delete
-	 find replacement/sinestro -name \*.o -delete
-	 find replacement/sinestro -name \*.d -delete
+	 find replacement/mylru -name \*.o -delete
+	 find replacement/mylru -name \*.d -delete
 	 find branch/bimodal -name \*.o -delete
 	 find branch/bimodal -name \*.d -delete
 	 find btb/basic_btb -name \*.o -delete
 	 find btb/basic_btb -name \*.d -delete
 
-bin/sinestro: $(patsubst %.cc,%.o,$(wildcard src/*.cc)) obj/repl_rreplacementDlru.a obj/pref_pprefetcherDno.a obj/pref_pprefetcherDno_instr.a obj/repl_rreplacementDsinestro.a obj/bpred_bbranchDbimodal.a obj/btb_bbtbDbasic_btb.a
+bin/mylru: $(patsubst %.cc,%.o,$(wildcard src/*.cc)) obj/repl_rreplacementDlru.a obj/pref_pprefetcherDno.a obj/pref_pprefetcherDno_instr.a obj/repl_rreplacementDmylru.a obj/bpred_bbranchDbimodal.a obj/btb_bbtbDbasic_btb.a
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 replacement/lru/%.o: CFLAGS += -Ireplacement/lru
@@ -56,10 +56,10 @@ obj/pref_pprefetcherDno_instr.a: $(patsubst %.cc,%.o,$(wildcard prefetcher/no_in
 	@mkdir -p $(dir $@)
 	ar -rcs $@ $^
 
-replacement/sinestro/%.o: CFLAGS += -Ireplacement/sinestro
-replacement/sinestro/%.o: CXXFLAGS += -Ireplacement/sinestro
-replacement/sinestro/%.o: CXXFLAGS +=  -Dinitialize_replacement=repl_rreplacementDsinestro_initialize -Dfind_victim=repl_rreplacementDsinestro_victim -Dupdate_replacement_state=repl_rreplacementDsinestro_update -Dreplacement_final_stats=repl_rreplacementDsinestro_final_stats
-obj/repl_rreplacementDsinestro.a: $(patsubst %.cc,%.o,$(wildcard replacement/sinestro/*.cc)) $(patsubst %.c,%.o,$(wildcard replacement/sinestro/*.c))
+replacement/mylru/%.o: CFLAGS += -Ireplacement/mylru
+replacement/mylru/%.o: CXXFLAGS += -Ireplacement/mylru
+replacement/mylru/%.o: CXXFLAGS +=  -Dinitialize_replacement=repl_rreplacementDmylru_initialize -Dfind_victim=repl_rreplacementDmylru_victim -Dupdate_replacement_state=repl_rreplacementDmylru_update -Dreplacement_final_stats=repl_rreplacementDmylru_final_stats
+obj/repl_rreplacementDmylru.a: $(patsubst %.cc,%.o,$(wildcard replacement/mylru/*.cc)) $(patsubst %.c,%.o,$(wildcard replacement/mylru/*.c))
 	@mkdir -p $(dir $@)
 	ar -rcs $@ $^
 
@@ -81,7 +81,7 @@ obj/btb_bbtbDbasic_btb.a: $(patsubst %.cc,%.o,$(wildcard btb/basic_btb/*.cc)) $(
 -include $(wildcard replacement/lru/*.d)
 -include $(wildcard prefetcher/no/*.d)
 -include $(wildcard prefetcher/no_instr/*.d)
--include $(wildcard replacement/sinestro/*.d)
+-include $(wildcard replacement/mylru/*.d)
 -include $(wildcard branch/bimodal/*.d)
 -include $(wildcard btb/basic_btb/*.d)
 

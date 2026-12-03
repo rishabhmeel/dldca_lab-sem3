@@ -2,6 +2,10 @@
 # Created by https://www.toptal.com/developers/gitignore/api/c,c++,latex,linux,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=c,c++,latex,linux,windows
 
+.gitignore
+traces/
+.tmp
+
 ### C ###
 # Prerequisites
 *.d
@@ -431,3 +435,5 @@ $RECYCLE.BIN/
 .serena
 .vscode
 .gitignore
+# per-task champsim copies (regenerable)
+.task*_champsim/

@@ -8,4 +8,9 @@ Q1. Suppose that instead of three hash tables of 4096 counters, we want one hash
     (in sampler.h and anywhere else).
 
 Answer:
+we would have to change the sampler.h file, dbp tables are not 3 anymore, so rewrite that macro,if we have new hash function, so predict now needs only one counter, so we can directly return that with counters[0][hash(sig)] > dbp threshold;
+also, threshold value comparatively different now as we only taking 1 counter instead of summing 3 counters, , downlside is already given in pdf that collision make it bad,
+no change in cache.cc
+
+
 

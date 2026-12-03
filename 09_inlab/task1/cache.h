@@ -65,6 +65,8 @@ public:
   //   one per way (NUM_WAY of them): read hits in that way
   //   one per set (NUM_SET of them): misses in that set
   // ------------------------
+  std::vector<uint64_t> count_way = std::vector<uint64_t>(NUM_WAY,0);
+  std::vector<uint64_t> count_set = std::vector<uint64_t>(NUM_SET,0);
 
   uint64_t sim_access[NUM_CPUS][NUM_TYPES] = {}, sim_hit[NUM_CPUS][NUM_TYPES] = {}, sim_miss[NUM_CPUS][NUM_TYPES] = {}, roi_access[NUM_CPUS][NUM_TYPES] = {},
            roi_hit[NUM_CPUS][NUM_TYPES] = {}, roi_miss[NUM_CPUS][NUM_TYPES] = {};

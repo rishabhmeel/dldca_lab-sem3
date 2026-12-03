@@ -139,6 +139,10 @@ void CACHE::handle_read()
     if (way < NUM_WAY) // HIT
     {
       // TODO
+      if (warmup_complete[handle_pkt.cpu])
+      {
+        count_way[way]++;
+      };
       readlike_hit(set, way, handle_pkt);
     } else {
       bool success = readlike_miss(handle_pkt);
@@ -371,6 +375,7 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
   sim_access[handle_pkt.cpu][handle_pkt.type]++;
 
   // TODO
+  if(warmup_complete[handle_pkt.cpu]) count_set[set]++;
 
   return true;
 }

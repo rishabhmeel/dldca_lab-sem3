@@ -7,3 +7,172 @@ Q1. Paste the exact diff of your task3/cache.cc against the given cache.cc
 
 Answer:
 
+[rishabhmeel@arch 10_outlab]$ make diff-task3
+---------------------------------------------------------------------------------------------------
+--- Champsim/src/cache.cc       2026-11-03 08:36:22.129076704 +0530
++++ task3/cache.cc      2026-11-08 08:41:01.467415219 +0530
+@@ -32,8 +32,13 @@
+ extern VirtualMemory vmem;
+ extern uint8_t warmup_complete[NUM_CPUS];
+ 
++// Copy your Task 2 code (TODO 1-4 Task 2) into this file, at the same places as in task2/cache.cc
++
+ // Dead block predictor used by the LLC (see inc/sampler.h)
+ DeadBlockPredictor dp_predictor;
++//copy 1
++std::vector<bool> llc_reused;
++
+:= This was the vector bool for checking if the data was ever hit or no hit
+
+ // LLC dead block statistics, counted after warmup
+ uint64_t llc_evictions = 0;      // valid blocks evicted from the LLC
+
+---------------------------------------------------------------------------------------------------
+
+@@ -63,7 +68,11 @@
+     auto set_end = std::next(set_begin, NUM_WAY);
+     auto first_inv = std::find_if_not(set_begin, set_end, is_valid<BLOCK>());
+     uint32_t way = std::distance(set_begin, first_inv);
+-    if (way == NUM_WAY)
++    // TODO 1 Task 3: bypass
++    
++    if(NAME=="LLC" && !is_observer(set) && dp_predictor.predict_to_be_dead(signature(fill_mshr->ip)))
++      way= NUM_WAY;
++    else if (way == NUM_WAY) 
+       way = impl_replacement_find_victim(fill_mshr->cpu, fill_mshr->instr_id, set, &block.data()[set * NUM_WAY], fill_mshr->ip, fill_mshr->address,
+                                          fill_mshr->type);
+
+
+:= ok so we cut the initial condition of way==NUM_WAY, which was checking if the set was full, meaning if it was full then we find victim to replace, but now, we replaced it
+what it does is that if in llc cache a block is predicted to be dead then don't insert it, doing waty= num_Way here means that, and then if it was not predicted to be dead, we execute the normal condition with else if, these saves it from evicting everytime cause we ourselves do way= num_Way, and don't want something to evict, and way= num_way is for that it is not valid way and bypass must be done from now onwards
+
+
+---------------------------------------------------------------------------------------------------
+
+
+
+
+@@ -71,13 +80,14 @@
+     if (!success)
+       return;
+ 
++    // TODO 2 Task 3: return data
+     if (way != NUM_WAY) {
+       // update processed packets
+       fill_mshr->data = block[set * NUM_WAY + way].data;
+ 
++    } // keeping the return outside the conditional , sending data upright for bypass
+       for (auto ret : fill_mshr->to_return)
+         ret->return_data(&(*fill_mshr));
+-    }
+ 
+
+
+:= here we keeping the return data outside of if cause way = num_way is possible case and we need to return the entry to l2c even if it was not in llc
+
+     MSHR.erase(fill_mshr);
+     writes_available_this_cycle--;
+
+
+
+
+---------------------------------------------------------------------------------------------------
+
+
+
+@@ -211,6 +221,15 @@
+ 
+   handle_pkt.data = hit_block.data;
+ 
++  //copy 2
++  if(NAME=="LLC"){
++    if(llc_reused.empty())
++      llc_reused.assign(NUM_SET*NUM_WAY,false);
++    llc_reused[set*NUM_WAY+way] = true;
++    if(is_observer(set)){
++      dp_predictor.update(signature(hit_block.ip),false);
++    }
++  }
+
+:= this is the copy from task2 where when in llc cache on hit, we make its reused bool to be true and updat ethe dp predictor if it is an 64th set(observer set)
+
+
+
+
+
+   // update prefetcher on load instruction
+   if (should_activate_prefetcher(handle_pkt.type) && handle_pkt.pf_origin_level < fill_level) {
+     cpu = handle_pkt.cpu;
+
+
+
+---------------------------------------------------------------------------------------------------
+
+
+
+
+@@ -349,6 +368,19 @@
+         return false;
+     }
+ 
++    //copy 3
++    if(NAME=="LLC"){
++      if(llc_reused.empty())
++        llc_reused.assign(NUM_SET*NUM_WAY,false);
++      if(fill_block.valid){
++        if(warmup_complete[handle_pkt.cpu]){
++          llc_evictions++;
++          if(!llc_reused[set*NUM_WAY + way]) llc_dead_evictions++;
++          if(dp_predictor.predict_to_be_dead(signature(fill_block.ip))) llc_predicted_dead++;
++        }
++        if(is_observer(set) && !llc_reused[set*NUM_WAY + way]) dp_predictor.update(signature(fill_block.ip),true);
++      }
++    }
+
+
+:= this here we update counters of evictions, deadevictions, and also update predictor if an obserser set, and also training that the blocks by this PC left without ever being hit( meaning they were dead)
+
+
+     if (ever_seen_data)
+       evicting_address = fill_block.address & ~bitmask(match_offset_bits ? 0 : OFFSET_BITS);
+     else
+
+
+
+---------------------------------------------------------------------------------------------------
+
+@@ -369,6 +401,9 @@
+     fill_block.ip = handle_pkt.ip;
+     fill_block.cpu = handle_pkt.cpu;
+     fill_block.instr_id = handle_pkt.instr_id;
++    //copy 4
++    if(NAME=="LLC")
++      llc_reused[set*NUM_WAY+way] = false;
+   }
+
+
+:= this one is part of filllike_miss where we initially make the llc_Reused of a new block false
+
+   if (warmup_complete[handle_pkt.cpu] && (handle_pkt.cycle_enqueued != 0))
+
+
+
+
+
+---------------------------------------------------------------------------------------------------
+
+@@ -381,7 +416,9 @@
+                                  handle_pkt.type == PREFETCH, evicting_address, handle_pkt.pf_metadata);
+ 
+   // update replacement policy
+-  impl_replacement_update_state(handle_pkt.cpu, set, way, handle_pkt.address, handle_pkt.ip, 0, handle_pkt.type, 0);
++  // stored in LLC cacheTODO 3 Task 3: skip replacement update
++  if(way!=NUM_WAY)
++    impl_replacement_update_state(handle_pkt.cpu, set, way, handle_pkt.address, handle_pkt.ip, 0, handle_pkt.type, 0);
+ 
+
+:=this one where we don't replace whenever way==num_way meaning fill was bypassed, line never inserted in llc cache, this only affects llc cause for all l1d and other cache way is always a valid index < NUM_way.
+
+   // COLLECT STATS
+   sim_miss[handle_pkt.cpu][handle_pkt.type]++;
+[rishabhmeel@arch 10_outlab]$ 

@@ -56,6 +56,9 @@ void CACHE::handle_fill()
     // Step 2: the LLC keeps no copy of a line that comes from DRAM.
     // way == NUM_WAY means bypass: the line goes up without a way in this cache.
     // TODO:
+    if(EXCLUSIVE_LLC && NAME=="LLC"){
+      way=NUM_WAY;
+    }
 
     bool success = filllike_miss(set, way, *fill_mshr);
     if (!success)
@@ -73,6 +76,10 @@ void CACHE::handle_fill()
     // Step 1: a bypassed fill must still send its data to everyone in to_return,
     // as the block above does. Otherwise the L2C waits forever (DEADLOCK!).
     // TODO:
+    if(EXCLUSIVE_LLC && NAME=="LLC" && way==NUM_WAY){
+      for (auto ret : fill_mshr->to_return)
+        ret->return_data(&(*fill_mshr));
+    }
 
     MSHR.erase(fill_mshr);
     writes_available_this_cycle--;
@@ -223,6 +230,11 @@ void CACHE::readlike_hit(std::size_t set, std::size_t way, PACKET& handle_pkt)
   // Step 4: a hit in the LLC moves the line up to the L2C.
   // The response (handle_pkt) carries the dirty bit up; then this copy is dropped.
   // TODO:
+  if(EXCLUSIVE_LLC && NAME=="LLC"){
+    handle_pkt.dirty = hit_block.dirty;
+    // hit_block.dirty=false;
+    invalidate_entry(hit_block.address);
+  }
 
   for (auto ret : handle_pkt.to_return)
     ret->return_data(&handle_pkt);
@@ -328,12 +340,13 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
   assert(handle_pkt.type != WRITEBACK || !bypass);
 
   BLOCK& fill_block = block[set * NUM_WAY + way];
-  bool evicting_dirty = !bypass && (lower_level != NULL) && fill_block.dirty;
+  bool evicting_dirty = !bypass && (lower_level != NULL) && fill_block.dirty && fill_block.valid;
 
   // Step 3: the L2C sends every valid victim down to the LLC, not only the dirty ones.
   // The patch already copies the victim's dirty bit into the writeback packet.
   // TODO:
   uint64_t evicting_address = 0;
+  evicting_dirty = evicting_dirty || (!bypass && EXCLUSIVE_LLC && NAME=="cpu0_L2C" && fill_block.valid);
 
   if (!bypass) {
     if (evicting_dirty) {
@@ -388,7 +401,8 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
   // update replacement policy
   // Step 1: a bypass has no way, so skip this update when the fill is a bypass.
   // TODO:
-  impl_replacement_update_state(handle_pkt.cpu, set, way, handle_pkt.address, handle_pkt.ip, 0, handle_pkt.type, 0);
+  if(!(EXCLUSIVE_LLC && NAME=="LLC" && bypass))
+    impl_replacement_update_state(handle_pkt.cpu, set, way, handle_pkt.address, handle_pkt.ip, 0, handle_pkt.type, 0);
 
   // COLLECT STATS
   sim_miss[handle_pkt.cpu][handle_pkt.type]++;

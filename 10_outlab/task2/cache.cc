@@ -36,6 +36,8 @@ extern uint8_t warmup_complete[NUM_CPUS];
 DeadBlockPredictor dp_predictor;
 
 // TODO 1 Task 2: define a structure to track reuse of LLC blocks
+std::vector<bool> llc_reused;
+
 // LLC dead block statistics, counted after warmup
 uint64_t llc_evictions = 0;      // valid blocks evicted from the LLC
 uint64_t llc_dead_evictions = 0; // of those, blocks that never got a read hit (dead on arrival)
@@ -213,6 +215,14 @@ void CACHE::readlike_hit(std::size_t set, std::size_t way, PACKET& handle_pkt)
   handle_pkt.data = hit_block.data;
 
   // TODO 2 Task 2: LLC read hit: update reuse, train the predictor
+  if(NAME=="LLC"){
+    if(llc_reused.empty())
+      llc_reused.assign(NUM_SET*NUM_WAY,false);
+    llc_reused[set*NUM_WAY+way] = true;
+    if(is_observer(set)){
+      dp_predictor.update(signature(hit_block.ip),false);
+    }
+  }
   // update prefetcher on load instruction
   if (should_activate_prefetcher(handle_pkt.type) && handle_pkt.pf_origin_level < fill_level) {
     cpu = handle_pkt.cpu;
@@ -352,6 +362,19 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
     }
 
     // TODO 3 Task 2: LLC eviction: update the stats, train the predictor
+    if(NAME=="LLC"){
+      if(llc_reused.empty())
+        llc_reused.assign(NUM_SET*NUM_WAY,false);
+      if(fill_block.valid){
+        if(warmup_complete[handle_pkt.cpu]){
+          llc_evictions++;
+          if(!llc_reused[set*NUM_WAY + way]) llc_dead_evictions++;
+          if(dp_predictor.predict_to_be_dead(signature(fill_block.ip))) llc_predicted_dead++;
+        }
+        if(is_observer(set) && !llc_reused[set*NUM_WAY + way]) dp_predictor.update(signature(fill_block.ip),true);
+      }
+    }
+    
     if (ever_seen_data)
       evicting_address = fill_block.address & ~bitmask(match_offset_bits ? 0 : OFFSET_BITS);
     else
@@ -373,6 +396,8 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
     fill_block.cpu = handle_pkt.cpu;
     fill_block.instr_id = handle_pkt.instr_id;
     // TODO 4 Task 2: new LLC block: not reused yet
+    if(NAME=="LLC")
+      llc_reused[set*NUM_WAY+way] = false;
   }
 
   if (warmup_complete[handle_pkt.cpu] && (handle_pkt.cycle_enqueued != 0))

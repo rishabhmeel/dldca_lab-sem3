@@ -56,16 +56,21 @@ private:
   // ======================================================================
 
   // TODO 1 Task 2: declare the counter tables
-
+  std::vector<std::vector<uint8_t>> counters;
 public:
   // TODO 2 Task 2: initialize the counters
-  DeadBlockPredictor() {}
-
+  DeadBlockPredictor() {
+    counters.assign(DBP_TABLES,std::vector<uint8_t>(DBP_ENTRIES,0));
+  }
   // true if blocks brought in by this signature are predicted dead
   bool predict_to_be_dead(uint32_t sig) const
   {
     // TODO 3 Task 2: predict using the counters
-    return false;
+    uint32_t sum = 0;
+    sum+= counters[0][hash1(sig)];
+    sum+= counters[1][hash2(sig)];
+    sum+= counters[2][hash3(sig)];
+    return sum> DBP_THRESHOLD;
   }
 
   // dead = true: a block with this signature was evicted, count up
@@ -73,6 +78,16 @@ public:
   void update(uint32_t sig, bool dead)
   {
     // TODO 4 Task 2: update the counters
+    uint32_t idx[DBP_TABLES] = {hash1(sig),hash2(sig),hash3(sig)};
+    for(int i=0;i<DBP_TABLES;i++){
+      if(dead){
+        if(counters[i][idx[i]] < DBP_MAX_COUNT)
+          counters[i][idx[i]]++;
+      }
+      else
+        if(counters[i][idx[i]]>0)
+          counters[i][idx[i]]--;
+    }
   }
 };
 

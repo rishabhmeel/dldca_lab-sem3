@@ -6,15 +6,18 @@ Q1. Paste your IPC table: long runs of soplex and mcf for each of the six settin
     (COUNTER_BITS, THRESHOLD) = (2, 2), (2, 8), (3, 6), (3, 20), (4, 14), (4, 44).
 
     COUNTER_BITS THRESHOLD   soplex IPC   mcf IPC
-    2            2
-    2            8
-    3            6
-    3            20
-    4            14
-    4            44
+    2            2           0.419710     0.370655
+    2            8           0.422070     0.379067
+    3            6           0.424286     0.376839
+    3            20          0.422638     0.381887
+    4            14          0.422492     0.377719
+    4            44          0.421961     0.385136
 
 Q2. In 1-2 lines: which setting is the fastest for each trace, and what trend do you see
     as the threshold and the counter width change? Explain (no need to justify in detail) the trend in simple words.
 
 Answer:
+fastest soplex is (3,6) IPC=0.424286, and mcf fastest (4,44) 0.385136
+soplex almost same everywhere , 0.419 to 0.424, so setting don't matter much, mcf is going up when threshold high, every counter bit same around
+when threshold low, predictor say dead too fast, so we loose hits, in high threshold, predictor wait till it is very sure so only really dead blocks gets bypassed, and more counter bits make high threshold, so prediction more stable only
 

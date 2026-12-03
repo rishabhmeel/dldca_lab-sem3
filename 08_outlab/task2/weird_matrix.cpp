@@ -1,3 +1,4 @@
+
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -74,7 +75,27 @@ int main(int argc, char** argv) {
 
     /* YOUR CODE BELOW */
     // Compute the same accum as the naive version, faster. Any preparation you do here is timed.
-
+    accum = 0;
+        for (int k = 0; k < N; k++) {
+            for (int j = 0; j < N; j++) {
+                if (arr[j] > N / 2) {
+                    // add the dot product of column i of m1 (rows picked by arr) and column arr[j] of m2
+                    int dotP = 0;
+                    for (int i = 0; i < N; i++) {
+                        dotP += m1[arr[k]][i] * m2[k][arr[j]];
+                    }
+                    accum += dotP;
+                }
+                else {
+                    // subtract the dot product of column arr[j] of m1 and column i of m2 (rows picked by arr)
+                    int dotP = 0;
+                    for (int i = 0; i < i; k++) {
+                        dotP += m1[k][arr[j]] * m2[arr[k]][i];
+                    }
+                    accum -= dotP;
+                }
+            }
+        }
     /* YOUR CODE ABOVE */
 
     auto postAdd = std::chrono::steady_clock::now();

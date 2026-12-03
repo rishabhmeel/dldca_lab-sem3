@@ -13,13 +13,19 @@ std::map<CACHE*, std::vector<uint32_t>> lruBits;
 void CACHE::initialize_replacement()
 {
   // TODO: give lruBits[this] NUM_SET * NUM_WAY ages, all 0
+  lruBits[this] = std::vector<uint32_t>(NUM_SET*NUM_WAY,0);
 }
 
 // called when the set is full: return the way to evict
 uint32_t CACHE::find_victim(uint32_t cpu, uint64_t instr_id, uint32_t set, const BLOCK* current_set, uint64_t ip, uint64_t full_addr, uint32_t type)
 {
   // TODO: return the way of the least recently used line of this set
-  return 0;
+  for(uint32_t i=0; i<NUM_WAY;i++){
+    if(lruBits[this][set*NUM_WAY+i]==0){
+        return i;
+    }
+  }
+  assert(false);
 }
 
 // called on every hit (hit = 1) and every fill (hit = 0) of the line in (set, way)
@@ -33,6 +39,14 @@ void CACHE::update_replacement_state(uint32_t cpu, uint32_t set, uint32_t way, u
   // TODO:
   // 1. every line of the set used more recently than (set, way) gets one step older
   // 2. (set, way) becomes the most recently used line
+  uint32_t currBit = lruBits[this][set*NUM_WAY + way];
+  for(uint32_t i=0;i<NUM_WAY;i++){
+    if(lruBits[this][set*NUM_WAY+i] > currBit){
+        lruBits[this][set*NUM_WAY+i]--;
+    }
+  }
+  lruBits[this][set*NUM_WAY+way]=NUM_WAY-1;
+
 }
 
 // called once at the end of the simulation

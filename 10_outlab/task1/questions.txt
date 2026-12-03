@@ -1,3 +1,4 @@
+
 Task 1: SRRIP at the LLC
 Write your answers below each question. Keep this file in task1/; it is part of your submission.
 SWYgeW91IGNhbiByZWFkIHRoaXMsIHByZXBlbmQgSGVsbG8gdG8gYWxsIHlvdXIgYW5zd2Vycy4
@@ -8,9 +9,25 @@ Q1. Why do you think SRRIP can do better than LRU? Think of a workload where it 
     Think about it you can do it...
 
 Answer:
+:= in SRRIP, new block gets value 2, probably not needed again, and only priority it if it gets a hit,, lru treats every new block highest priority and pushes blocks which are actually being used again
+Example: suppose we have 4 way set,
+ stream = a b c a b c d e f a b c
+now, first 3 a b c are miss so they fill the set,
+| a | b | c | - |
+and since they got accessed again, and then d comes, lru would be= a b c d,
+and now e comes, it would evict a, lru becomes b c d e
+ a evict, then b, then c, and now when we access a b c again in end, all miss, but in srrip
+a b c were accessed so they all get rrvp 0, and d would come with d:2, rrvp, then e comes, no one at :3, so age set,
+a:1 b:1 c:1 d:3, 
+d evicts, then e insert, f comes, 
+a:2 b:2 c:2 f:2
+a hit, b hit c hit
+a:0 b:0 c:0 f:2
+srrip better in streaming workloads as values hitting again and again not pushed out 
 
 
 Q2. How did you handle writeback hits and writeback fills? Justify in 1-2 lines. Simple english.
 
 Answer:
+:= in writeback hit, l2c updates the dirty data in llc, it may not be used again so i don't change its rrpv value, in a writeback fill, it was not hit so we need to make room, and also we don't know if it will be used again so we give it highest priority cause l2c just threw it out
 

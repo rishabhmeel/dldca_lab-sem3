@@ -7,12 +7,12 @@
 # Your own EduMIPS64 settings are untouched.
 prog=${1:?usage: $0 prog.s [nofwd|fwd]}
 mode=${2:-nofwd}
-snap=/snap/edumips64/current
-jar=$snap/jar/edumips64.jar
-java=$(ls $snap/usr/lib/jvm/java-*-openjdk-*/bin/java 2>/dev/null | head -1)
+# snap=/snap/edumips64/current
+jar=/usr/share/edumips64/edumips64.jar
+java=$(command -v java)
 [ -x "$java" ] || java=$(command -v java)
 if [ ! -f "$jar" ] || [ -z "$java" ]; then
-  echo "Error: EduMIPS64 not found (expected the snap in $snap). Ask a TA."
+  echo "Error: EduMIPS64 not found. Ask a TA."
   exit 1
 fi
 [ -f "$prog" ] || { echo "Error: no such file: $prog"; exit 1; }

@@ -36,6 +36,9 @@ extern uint8_t warmup_complete[NUM_CPUS];
 
 // Dead block predictor used by the LLC (see inc/sampler.h)
 DeadBlockPredictor dp_predictor;
+//copy 1
+std::vector<bool> llc_reused;
+
 
 // LLC dead block statistics, counted after warmup
 uint64_t llc_evictions = 0;      // valid blocks evicted from the LLC
@@ -66,7 +69,10 @@ void CACHE::handle_fill()
     auto first_inv = std::find_if_not(set_begin, set_end, is_valid<BLOCK>());
     uint32_t way = std::distance(set_begin, first_inv);
     // TODO 1 Task 3: bypass
-    if (way == NUM_WAY)
+    
+    if(NAME=="LLC" && !is_observer(set) && dp_predictor.predict_to_be_dead(signature(fill_mshr->ip)))
+      way= NUM_WAY;
+    else if (way == NUM_WAY) 
       way = impl_replacement_find_victim(fill_mshr->cpu, fill_mshr->instr_id, set, &block.data()[set * NUM_WAY], fill_mshr->ip, fill_mshr->address,
                                          fill_mshr->type);
 
@@ -79,9 +85,10 @@ void CACHE::handle_fill()
       // update processed packets
       fill_mshr->data = block[set * NUM_WAY + way].data;
 
-      for (auto ret : fill_mshr->to_return)
-        ret->return_data(&(*fill_mshr));
-    }
+    } // keeping the return outside the conditional , sending data upright for bypass
+
+    for (auto ret : fill_mshr->to_return)
+      ret->return_data(&(*fill_mshr));
 
     MSHR.erase(fill_mshr);
     writes_available_this_cycle--;
@@ -215,6 +222,15 @@ void CACHE::readlike_hit(std::size_t set, std::size_t way, PACKET& handle_pkt)
 
   handle_pkt.data = hit_block.data;
 
+  //copy 2
+  if(NAME=="LLC"){
+    if(llc_reused.empty())
+      llc_reused.assign(NUM_SET*NUM_WAY,false);
+    llc_reused[set*NUM_WAY+way] = true;
+    if(is_observer(set)){
+      dp_predictor.update(signature(hit_block.ip),false);
+    }
+  }
   // update prefetcher on load instruction
   if (should_activate_prefetcher(handle_pkt.type) && handle_pkt.pf_origin_level < fill_level) {
     cpu = handle_pkt.cpu;
@@ -353,6 +369,19 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
         return false;
     }
 
+    //copy 3
+    if(NAME=="LLC"){
+      if(llc_reused.empty())
+        llc_reused.assign(NUM_SET*NUM_WAY,false);
+      if(fill_block.valid){
+        if(warmup_complete[handle_pkt.cpu]){
+          llc_evictions++;
+          if(!llc_reused[set*NUM_WAY + way]) llc_dead_evictions++;
+          if(dp_predictor.predict_to_be_dead(signature(fill_block.ip))) llc_predicted_dead++;
+        }
+        if(is_observer(set) && !llc_reused[set*NUM_WAY + way]) dp_predictor.update(signature(fill_block.ip),true);
+      }
+    }
     if (ever_seen_data)
       evicting_address = fill_block.address & ~bitmask(match_offset_bits ? 0 : OFFSET_BITS);
     else
@@ -373,6 +402,9 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
     fill_block.ip = handle_pkt.ip;
     fill_block.cpu = handle_pkt.cpu;
     fill_block.instr_id = handle_pkt.instr_id;
+    //copy 4
+    if(NAME=="LLC")
+      llc_reused[set*NUM_WAY+way] = false;
   }
 
   if (warmup_complete[handle_pkt.cpu] && (handle_pkt.cycle_enqueued != 0))
@@ -386,7 +418,8 @@ bool CACHE::filllike_miss(std::size_t set, std::size_t way, PACKET& handle_pkt)
 
   // update replacement policy
   // TODO 3 Task 3: skip replacement update
-  impl_replacement_update_state(handle_pkt.cpu, set, way, handle_pkt.address, handle_pkt.ip, 0, handle_pkt.type, 0);
+  if(way!=NUM_WAY)
+    impl_replacement_update_state(handle_pkt.cpu, set, way, handle_pkt.address, handle_pkt.ip, 0, handle_pkt.type, 0);
 
   // COLLECT STATS
   sim_miss[handle_pkt.cpu][handle_pkt.type]++;

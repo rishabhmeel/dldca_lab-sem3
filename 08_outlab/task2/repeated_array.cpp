@@ -64,6 +64,10 @@ int main(int argc, char** argv) {
     for (int i = 0; i < REPS; i++) {
         for (int j = 0; j < N; j++) {
             /* YOUR COMPUTATIONS SHOULD BE DONE IN THE SPACE BELOW */
+            int v= arr[j];
+            int val = (v>N/2);
+            int sign= 2*val-1;
+            accum += i*v*sign;
 
             /* YOUR COMPUTATIONS SHOULD BE DONE IN THE SPACE ABOVE */
         }

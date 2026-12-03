@@ -1,0 +1,280 @@
+[
+  {
+    "file": "src/cache.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/cache.o",
+      "src/cache.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/cache.o"
+  },
+  {
+    "file": "src/core_inst.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/core_inst.o",
+      "src/core_inst.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/core_inst.o"
+  },
+  {
+    "file": "src/dram_controller.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/dram_controller.o",
+      "src/dram_controller.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/dram_controller.o"
+  },
+  {
+    "file": "src/main.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/main.o",
+      "src/main.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/main.o"
+  },
+  {
+    "file": "src/ooo_cpu.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/ooo_cpu.o",
+      "src/ooo_cpu.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/ooo_cpu.o"
+  },
+  {
+    "file": "src/ptw.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/ptw.o",
+      "src/ptw.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/ptw.o"
+  },
+  {
+    "file": "src/tracereader.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/tracereader.o",
+      "src/tracereader.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/tracereader.o"
+  },
+  {
+    "file": "src/vmem.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "src/vmem.o",
+      "src/vmem.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "src/vmem.o"
+  },
+  {
+    "file": "replacement/lru/lru.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Ireplacement/lru",
+      "-Dinitialize_replacement=repl_rreplacementDlru_initialize",
+      "-Dfind_victim=repl_rreplacementDlru_victim",
+      "-Dupdate_replacement_state=repl_rreplacementDlru_update",
+      "-Dreplacement_final_stats=repl_rreplacementDlru_final_stats",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "replacement/lru/lru.o",
+      "replacement/lru/lru.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "replacement/lru/lru.o"
+  },
+  {
+    "file": "prefetcher/no/no.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iprefetcher/no",
+      "-Dprefetcher_initialize=pref_pprefetcherDno_initialize",
+      "-Dprefetcher_cache_operate=pref_pprefetcherDno_cache_operate",
+      "-Dprefetcher_cache_fill=pref_pprefetcherDno_cache_fill",
+      "-Dprefetcher_cycle_operate=pref_pprefetcherDno_cycle_operate",
+      "-Dprefetcher_final_stats=pref_pprefetcherDno_final_stats",
+      "-Dl1d_prefetcher_initialize=pref_pprefetcherDno_initialize",
+      "-Dl2c_prefetcher_initialize=pref_pprefetcherDno_initialize",
+      "-Dllc_prefetcher_initialize=pref_pprefetcherDno_initialize",
+      "-Dl1d_prefetcher_operate=pref_pprefetcherDno_cache_operate",
+      "-Dl2c_prefetcher_operate=pref_pprefetcherDno_cache_operate",
+      "-Dllc_prefetcher_operate=pref_pprefetcherDno_cache_operate",
+      "-Dl1d_prefetcher_cache_fill=pref_pprefetcherDno_cache_fill",
+      "-Dl2c_prefetcher_cache_fill=pref_pprefetcherDno_cache_fill",
+      "-Dllc_prefetcher_cache_fill=pref_pprefetcherDno_cache_fill",
+      "-Dl1d_prefetcher_final_stats=pref_pprefetcherDno_final_stats",
+      "-Dl2c_prefetcher_final_stats=pref_pprefetcherDno_final_stats",
+      "-Dllc_prefetcher_final_stats=pref_pprefetcherDno_final_stats",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "prefetcher/no/no.o",
+      "prefetcher/no/no.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "prefetcher/no/no.o"
+  },
+  {
+    "file": "prefetcher/no_instr/no.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Iprefetcher/no_instr",
+      "-Dprefetcher_initialize=pref_pprefetcherDno_instr_initialize",
+      "-Dprefetcher_branch_operate=pref_pprefetcherDno_instr_branch_operate",
+      "-Dprefetcher_cache_operate=pref_pprefetcherDno_instr_cache_operate",
+      "-Dprefetcher_cycle_operate=pref_pprefetcherDno_instr_cycle_operate",
+      "-Dprefetcher_cache_fill=pref_pprefetcherDno_instr_cache_fill",
+      "-Dprefetcher_final_stats=pref_pprefetcherDno_instr_final_stats",
+      "-Dl1i_prefetcher_initialize=pref_pprefetcherDno_instr_initialize",
+      "-Dl1i_prefetcher_branch_operate=pref_pprefetcherDno_instr_branch_operate",
+      "-Dl1i_prefetcher_cache_operate=pref_pprefetcherDno_instr_cache_operate",
+      "-Dl1i_prefetcher_cycle_operate=pref_pprefetcherDno_instr_cycle_operate",
+      "-Dl1i_prefetcher_cache_fill=pref_pprefetcherDno_instr_cache_fill",
+      "-Dl1i_prefetcher_final_stats=pref_pprefetcherDno_instr_final_stats",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "prefetcher/no_instr/no.o",
+      "prefetcher/no_instr/no.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "prefetcher/no_instr/no.o"
+  },
+  {
+    "file": "branch/bimodal/bimodal.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Ibranch/bimodal",
+      "-Dinitialize_branch_predictor=bpred_bbranchDbimodal_initialize",
+      "-Dlast_branch_result=bpred_bbranchDbimodal_last_result",
+      "-Dpredict_branch=bpred_bbranchDbimodal_predict",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "branch/bimodal/bimodal.o",
+      "branch/bimodal/bimodal.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "branch/bimodal/bimodal.o"
+  },
+  {
+    "file": "btb/basic_btb/basic_btb.cc",
+    "arguments": [
+      "/usr/bin/g++",
+      "-Wall",
+      "-O3",
+      "-std=c++17",
+      "-Ibtb/basic_btb",
+      "-Dinitialize_btb=btb_bbtbDbasic_btb_initialize",
+      "-Dupdate_btb=btb_bbtbDbasic_btb_update",
+      "-Dbtb_prediction=btb_bbtbDbasic_btb_predict",
+      "-Iinc",
+      "-MMD",
+      "-MP",
+      "-c",
+      "-o",
+      "btb/basic_btb/basic_btb.o",
+      "btb/basic_btb/basic_btb.cc"
+    ],
+    "directory": "/home/rishabhmeel/DLDCA_cs230/CS231-2026/Champsim",
+    "output": "btb/basic_btb/basic_btb.o"
+  }
+]

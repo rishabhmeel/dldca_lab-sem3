@@ -119,7 +119,20 @@ void print_roi_stats(uint32_t cpu, CACHE* cache)
     // For the L2C only (cache->NAME == "cpu0_L2C"), print exactly these two lines:
     //   cpu0_L2C READ HITS PER WAY: h0 h1 h2 h3 h4 h5 h6 h7
     //   cpu0_L2C MOST MISSES IN ONE SET: m (set s)
-    // m is the largest miss count of any set and s is that set; on a tie, the lowest s.
+    // m is the largest miss count of any set and s is that set; on a tie, the lowest s
+    if(cache->NAME=="cpu0_L2C"){
+      cout<< "cpu0_L2C READ HITS PER WAY:";
+      for(uint32_t i=0;i<cache->NUM_WAY;i++) cout<<" "<<cache->count_way[i];
+      cout<<endl;
+      cout<< "cpu0_L2C MOST MISSES IN ONE SET:";
+      uint32_t max_set = 0;
+      for (uint32_t s = 1; s < cache->NUM_SET; s++) {
+        if (cache->count_set[s] > cache->count_set[max_set])
+          max_set = s;
+      }
+      cout<<" "<<cache->count_set[max_set] <<" (set " << max_set << ")" << endl;
+    }
+    
     // ------------------------
   }
 }
